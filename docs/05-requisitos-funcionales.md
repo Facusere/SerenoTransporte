@@ -110,5 +110,9 @@ Actualizado 2026-10-31.
 | RF70 | Importar **ventas** y **compras** de ARCA por archivo (dos formatos, carga mensual) | C | 4 |
 | RF71 | Cierre de mes: exige que no queden partes sin revisar | M | 2 |
 
-## Estado de Cobertura al 2026-11-04
-Todos los requisitos funcionales de las Etapas 1, 2, 3 y 4 (RF01 a RF11, RF13 a RF27, RF29 a RF37, RF38 a RF71) están implementados y verificados en `app/` (incluyendo diagrama interactivo de 22 cubiertas por chasis con mm de dibujo y DOT, bitácora de combustible y rendimiento L/100 km, detector de anomalías de tipeo de litros por tambo, respaldo rotativo de 31 días e importador de Excel histórico, asistente guiado de cierre de mes, visor de auditoría inmutable, visor comparativo Split-Screen de remitos, tambos salteados, gastos fijos recurrentes y paquete contable de cierre mensual), lógica pura en `core/` con **30 pruebas** pasando y esquema/RLS en `database/` con **64 pruebas** pasando. Conectados a Supabase (Postgres 17, RLS, Storage) y con fallback offline transparente.
+## Estado de Cobertura al 2026-11-25
+Todos los requisitos funcionales de las Etapas 1, 2, 3 y 4 (`RF01` a `RF71`) más las mejoras de automatización y visibilidad **M1, M2, M3, M4, M5, M8, M9 y M10** (ver [ADR 008](10-decisiones/008-automatizacion-y-visibilidad-360.md)) están planificados e integrados en `core/`, `database/` y `app/`:
+- **M1–M2 (Cabina):** Lectura asistida de ticket + dictado por voz, valores por defecto de parada y odómetro único encadenado que actualiza cubiertas y próximo service.
+- **M3–M4 (Empleador):** Aprobación masiva por excepción de partes limpios en 1 toque, despacho por lluvia (camión de barro) y francos (relevo), e importador de recorridos por mensaje de WhatsApp.
+- **M5, M8, M9 (Contaduría y 360°):** Auto-cálculo auditable de extras 50 %/100 %, comida, viáticos, domingos y francos no gozados desde partes; clonación rápida de escala FEDCAM y tarifas `+ %` con detector de cambios en liquidaciones; flujo de caja proyectado a 30 días, tabla lista para Holistor, fichas 360° y drill-down hasta comprobantes.
+- **M10 (Chofer):** Panel "Mi Mes Completo" con calendario de francos/domingos/horas y nivel de visibilidad configurable (`B | C | D`).

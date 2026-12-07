@@ -1,0 +1,23 @@
+# Dependencias y builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno locales
+.env
+.env.local
+.env.*.local
+
+# Datos sensibles y respaldos locales
+assets/cuaderno/
+assets/respuestas/
+*.xlsx
+*.pdf
+*.sql.bak
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

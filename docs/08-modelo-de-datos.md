@@ -102,8 +102,8 @@ erDiagram
 | `perfiles` | Columnas nuevas | `pin_hash` (pgcrypto/sha256), `intentos_fallidos`, `bloqueado_hasta`, `sesion_revocada_en` para autenticación segura y revocación remota (RF39, RF40). |
 
 ## Implementación
-- **Esquema canónico:** `database/schema.sql` (incluye las tablas de Etapa 1 + tablas operativas de Etapa 2 con RLS y RPCs `app.verificar_pin` y `app.revocar_sesiones_empleado`).
+- **Esquema canónico:** `database/schema.sql` (incluye tablas operativas, `parametros_sistema` con `nivel_visibilidad_chofer`, `cierres_mensuales`, vistas `v_litros_mensuales_por_empresa`, `v_ficha_360_camion`, `v_ficha_360_tambo`, RLS estricto y RPCs `app.verificar_pin`, `app.revocar_sesiones_empleado`, `public.cerrar_mes`, `public.reabrir_mes`, `public.aprobar_partes_limpios`, `public.clonar_escala_salarial`).
 - **Migraciones versionadas:**
   - `database/migrations/001_initial_schema.sql`
   - `database/migrations/002_servicios_operativos.sql` (rollback: `database/migrations/002_rollback.sql`)
-- **Pruebas de RLS:** `database/test/rls_test.sql` (verificado con suite de aislamiento multi-rol).
+- **Pruebas de RLS:** `database/test/rls_test.sql` (ejecutable con `psql` vía `database/test/run.sh` y en PostgreSQL WASM vía `npm --prefix database test`).

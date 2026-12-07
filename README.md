@@ -6,21 +6,41 @@ Sistema de gestión para el transporte de leche de la familia Sereno: viajes, li
 
 ## Estado del proyecto
 
-**Fase actual: análisis cerrado y aplicación web implementada.** Hay lógica de negocio probada (`core/`), esquema de base de datos probado (`database/`) y pantallas web implementadas y probadas (`app/`).
+**Fase actual: aplicación completa, conectada a Supabase Cloud y lista para piloto en paralelo.** Hay lógica de negocio probada (`core/`), esquema PostgreSQL/RLS y migraciones en producción (`database/` + Supabase Cloud), y PWA web/móvil implementada con cumplimiento legal y respaldos Excel (`app/`).
 
 1. [x] Armar estructura de documentación
 2. [x] Completar supuestos propios (`docs/01-supuestos.md`)
 3. [x] Entrevistar a papá (`docs/09-preguntas/papa.md`)
 4. [x] Entrevistar a mamá (`docs/09-preguntas/mama.md`)
-5. [ ] Fotografiar y analizar el cuaderno (`docs/03-proceso-actual.md`)
-6. [x] Actualizar supuestos y requisitos con las respuestas (1.ª ronda)
-6b. [x] Segunda ronda respondida (`docs/09-preguntas/seguimiento.md`)
-6c. [x] Tercera ronda respondida e incorporada en [`docs/12-hallazgos-y-analisis.md`](docs/12-hallazgos-y-analisis.md#9-ronda-3-2026-10-30-respuestas-correcciones-y-decisión-de-avanzar). Desde acá se avanza con supuestos de trabajo (sección 9.3)
-6d. [x] Cálculo de sueldos verificado con los recibos reales (`docs/14-calculo-de-sueldos.md`)
+5. [ ] Fotografiar y analizar el cuaderno histórico (`docs/03-proceso-actual.md`) — opcional para importación histórica
+6. [x] Actualizar supuestos y requisitos con todas las respuestas (rondas 1 a 3) y cálculo de sueldos (`docs/14-calculo-de-sueldos.md`)
 7. [x] Tecnologías confirmadas en ADR (`docs/10-decisiones/`)
-7b. [x] `core/`: sueldos, margen mensual, semáforo de vencimientos, adelantos (30 pruebas)
-7c. [x] `database/`: esquema PostgreSQL/Supabase con permisos por rol (64 pruebas)
-8. [x] `app/`: Pantallas de Empleado, Empleador y Contaduría con modo offline, diagrama de 22 cubiertas por chasis con mm de dibujo y DOT, respaldos rotativos Excel e importador histórico
+7b. [x] `core/`: sueldos, margen mensual 0,2 %, validaciones legales LCT/Vial, semáforo de vencimientos, adelantos (46 pruebas)
+7c. [x] `database/`: esquema PostgreSQL/Supabase, migraciones `003`/`004` (PIN servidor, Storage privado, conformidad vial) y pruebas RLS (74 pruebas en PGlite)
+8. [x] `app/`: PWA instalable (Android/iOS) + web Contaduría, sincronización Supabase Cloud + Realtime, modo offline (`sw.js` + IndexedDB), 22+2 cubiertas, constancias legales A4, selector S40 y Excel Estudio Contable (25 pruebas)
+
+## Puesta en Producción HTTPS (Vercel / Firebase) e Instalación en Celulares
+
+### 1. Publicar frontend HTTPS (Vercel — recomendado, gratis)
+1. Subir el repositorio privado a GitHub/GitLab y conectarlo desde [Vercel](https://vercel.com/) (`app/vercel.json` ya está configurado).
+2. En **Project Settings -> Build & Deployment**:
+   - **Root Directory:** `app`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+3. En **Environment Variables**, definir:
+   - `VITE_SUPABASE_URL` (copiar de `app/.env.example` / `.env.local`)
+   - `VITE_SUPABASE_ANON_KEY` (clave `anon`/`publishable` del proyecto `ofziomuduyupnsrvnyav`)
+4. Desplegar y verificar con `npm --prefix app run verify:cloud` que la base y los 5 perfiles responden en la nube. *(Alternativa: `firebase deploy --only hosting` usando `firebase.json` tras ejecutar `npm --prefix app run build`).*
+
+### 2. Instalar la App (PWA) en celulares y PC
+- **Choferes con Android (Chrome):** abrir el enlace HTTPS -> menú `⋮` -> **Instalar aplicación** / **Agregar a la pantalla principal**. Queda como app de pantalla completa con guardado offline.
+- **Choferes con iPhone (Safari):** abrir el enlace HTTPS -> botón **Compartir** -> **Agregar a inicio**.
+- **Contaduría (Mamá) / Dirección (Papá) en PC o tablet:** abrir el mismo enlace HTTPS en Chrome/Edge (puede fijarse en marcadores o instalarse como app de escritorio).
+
+### 3. Protocolo antes de abandonar el papel
+1. Ejecutar **2 o 3 partes ficticios** de práctica con los choferes (verificando fotos offline y cambio de PIN inicial).
+2. Entrar como Empleador -> *Maestros y Vencimientos -> Puesta en Marcha*, revisar que el **Semáforo de Preparación Pre-Piloto** esté en verde y ejecutar `LIMPIAR PRUEBAS` para vaciar los movimientos de ejemplo conservando los maestros.
+3. Operar el **primer mes completo en paralelo** cotejando Holistor (`Neto Teórico`) y liquidaciones de Manfrey/Molfino (`Criterio S40: total vs exceso`) antes de cerrar.
 
 ## Índice de documentación
 
@@ -52,6 +72,6 @@ Sistema de gestión para el transporte de leche de la familia Sereno: viajes, li
 ## Código
 | Carpeta | Contenido | Cómo probarlo |
 |---|---|---|
-| [`core/`](core/) | Lógica de negocio en TypeScript, sin dependencias | `cd core && npm test` (Node 22.18 o más) |
-| [`database/`](database/) | Esquema PostgreSQL/Supabase y pruebas de permisos | `DATABASE_URL=... bash database/test/run.sh` |
-| [`app/`](app/) | Aplicación web (React 19 + TypeScript + Vite + Tailwind v4) con las 3 vistas, cola offline, diagrama de 22 cubiertas (mm y DOT) y respaldos Excel | `cd app && npm test -- --run` |
+| [`core/`](core/) | Lógica de negocio en TypeScript, sin dependencias de runtime (sueldos, margen, adelantos, vencimientos/cubiertas y motores M1–M5, M8–M10) | `npm --prefix core run typecheck` y `npm --prefix core test` (Node 22+) |
+| [`database/`](database/) | Esquema PostgreSQL/Supabase, datos semilla y pruebas de permisos RLS | `npm --prefix database test` (PGlite local) o `DATABASE_URL=... bash database/test/run.sh` |
+| [`app/`](app/) | Aplicación web PWA (React 19 + TypeScript + Vite + Tailwind v4) con las 3 vistas, diseño *Agro-Logistics Rugged Industrial*, cola offline, 22+2 cubiertas y respaldos Excel | `npm --prefix app test -- --run` y `npm --prefix app run build` |
